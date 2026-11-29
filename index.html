@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Emagrecimento - Assistente Pessoal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 font-sans">
+  <header class="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-20 flex justify-between items-center">
+    <div>
+      <h1 class="text-lg font-bold text-emerald-400">Meu Emagrecimento</h1>
+      <p id="saudacao" class="text-xs text-slate-400">Olá, Anderson! Fuso: America/Bahia</p>
+    </div>
+    <button onclick="testarNotificacao()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow">
+      🔔 Testar Alerta
+    </button>
+  </header>
+
+  <main class="max-w-xl mx-auto p-4 space-y-5">
+    <!-- Assistente Pessoal -->
+    <section class="bg-gradient-to-r from-emerald-950 to-slate-900 border border-emerald-800/60 rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">🤖 Assistente Pessoal</span>
+        <span id="relogioBahia" class="text-xs text-slate-400 font-mono"></span>
+      </div>
+      <p id="mensagemAssistente" class="text-sm text-slate-200 leading-relaxed">
+        Anderson, cada pequeno passo conta! Mantenha sua hidratação em dia e acompanhe suas refeições de hoje.
+      </p>
+    </section>
+
+    <!-- Abas de Navegação -->
+    <div class="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-medium">
+      <button onclick="mostrarAba('painel')" id="tab-painel" class="aba-btn bg-emerald-600 text-white py-2 rounded-lg">Painel</button>
+      <button onclick="mostrarAba('alertas')" id="tab-alertas" class="aba-btn text-slate-400 py-2 rounded-lg">Alertas</button>
+      <button onclick="mostrarAba('cardapio')" id="tab-cardapio" class="aba-btn text-slate-400 py-2 rounded-lg">Cardápio</button>
+      <button onclick="mostrarAba('perfil')" id="tab-perfil" class="aba-btn text-slate-400 py-2 rounded-lg">Saúde/Config</button>
+    </div>
+
+    <!-- ABA 1: PAINEL DIÁRIO -->
+    <div id="aba-painel" class="space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+          <p class="text-xs text-slate-400">💧 Água Hoje</p>
+          <p class="text-2xl font-bold text-sky-400 mt-1"><span id="aguaAtual">0</span> <span class="text-sm font-normal text-slate-400">ml</span></p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="adicionarAgua(250)" class="flex-1 bg-sky-600/20 border border-sky-500/40 text-sky-300 text-xs py-1.5 rounded-lg">+250ml</button>
+            <button onclick="adicionarAgua(500)" class="flex-1 bg-sky-600/20 border border-sky-500/40 text-sky-300 text-xs py-1.5 rounded-lg">+500ml</button>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+          <p class="text-xs text-slate-400">⚖️ Peso Atual</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1"><span id="pesoAtual">--</span> <span class="text-sm font-normal text-slate-400">kg</span></p>
+          <div class="flex gap-1 mt-3">
+            <input id="inputPeso" type="number" step="0.1" placeholder="Ex: 84.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs" />
+            <button onclick="salvarPeso()" class="bg-emerald-600 text-white text-xs px-2.5 rounded-lg">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-slate-200 mb-3">📋 Rotina e Tarefas de Hoje</h2>
+        <div id="listaTarefas" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-slate-200 mb-2">🕒 Histórico de Alertas Disparados</h2>
+        <ul id="historicoAlertas" class="text-xs text-slate-400 space-y-1.5 max-h-40 overflow-y-auto">
+          <li>Nenhum alerta disparado nesta sessão ainda.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ABA 2: ALERTAS EDITÁVEIS -->
+    <div id="aba-alertas" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-bold text-emerald-400">⏰ Horários Diários Editáveis</h2>
+          <button onclick="solicitarPermissaoPush()" class="text-xs bg-amber-600/20 border border-amber-500/40 text-amber-300 px-2.5 py-1 rounded-lg">Ativar Permissões</button>
+        </div>
+        <p class="text-xs text-slate-400">Edite os horários abaixo. Os alertas usam o horário de Bahia (America/Bahia).</p>
+        <div id="listaAlertasConfig" class="space-y-2.5"></div>
+        <button onclick="salvarAlertasConfig()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-sm">Salvar Horários</button>
+      </div>
+    </div>
+
+    <!-- ABA 3: CARDÁPIO SEMANAL -->
+    <div id="aba-cardapio" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-bold text-emerald-400">🥗 Cardápio Semanal Equilibrado</h2>
+          <select id="selectDia" onchange="renderizarCardapio()" class="bg-slate-950 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200">
+            <option value="seg">Segunda-feira</option>
+            <option value="ter">Terça-feira</option>
+            <option value="qua">Quarta-feira</option>
+            <option value="qui">Quinta-feira</option>
+            <option value="sex">Sexta-feira</option>
+            <option value="sab">Sábado</option>
+            <option value="dom">Domingo</option>
+          </select>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">Plano alimentar equilibrado com quantidades sugeridas e substituições saudáveis (sem restrições extremas).</p>
+        <div id="conteudoCardapio" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- ABA 4: SAÚDE, MEDICAMENTOS E SUPABASE -->
+    <div id="aba-perfil" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-emerald-400">👤 Seus Dados</h2>
+        <div>
+          <label class="text-xs text-slate-400">Seu Nome nos Alertas</label>
+          <input id="inputNome" type="text" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Preferências ou Restrições Alimentares</label>
+          <input id="inputPreferencias" type="text" placeholder="Ex: Sem lactose, prefiro frango e ovos" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button onclick="salvarPerfil()" class="w-full bg-emerald-600 text-white py-2 rounded-xl text-sm font-semibold">Salvar Perfil</button>
+      </div>
+
+      <div class="bg-slate-900 border border-rose-900/60 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-rose-400">💊 Medicamentos em Uso e Segurança</h2>
+        <p class="text-xs text-amber-300 bg-amber-950/50 border border-amber-800/50 p-2.5 rounded-lg">
+          ⚠️ Aviso importante: Este aplicativo apenas registra seus medicamentos para acompanhamento. Nunca altere doses, horários ou suspenda medicamentos sem orientação do seu médico ou profissional de saúde.
+        </p>
+        <div class="flex gap-2">
+          <input id="inputMedNome" type="text" placeholder="Nome e dose prescrita" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <input id="inputMedHora" type="time" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-xs" />
+          <button onclick="adicionarMedicamento()" class="bg-rose-600 text-white px-3 rounded-lg text-xs font-semibold">+</button>
+        </div>
+        <ul id="listaMedicamentos" class="space-y-2 text-xs"></ul>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const alertasPadrao = [
+      { id: 'cafe', hora: '07:00', titulo: 'Café da Manhã', msg: '{nome}, bom dia! Está na hora do café da manhã.', status: 'pendente' },
+      { id: 'agua1', hora: '09:00', titulo: 'Hidratação', msg: '{nome}, hora de beber água!', status: 'pendente' },
+      { id: 'lanche1', hora: '10:00', titulo: 'Lanche da Manhã', msg: '{nome}, está na hora do seu lanche.', status: 'pendente' },
+      { id: 'almoco', hora: '12:00', titulo: 'Almoço', msg: '{nome}, está na hora do almoço. Confira o que você deve comer hoje.', status: 'pendente' },
+      { id: 'lanche2', hora: '15:30', titulo: 'Lanche da Tarde', msg: '{nome}, hora do lanche da tarde.', status: 'pendente' },
+      { id: 'treino', hora: '17:00', titulo: 'Atividade Física', msg: '{nome}, vamos fazer sua atividade física programada?', status: 'pendente' },
+      { id: 'jantar', hora: '19:00', titulo: 'Jantar', msg: '{nome}, está na hora do jantar.', status: 'pendente' },
+      { id: 'revisao', hora: '21:00', titulo: 'Revisão Noturna', msg: '{nome}, vamos conferir sua alimentação e preparar amanhã?', status: 'pendente' }
+    ];
+
+    const cardapioSemanal = {
+      seg: [
+        { ref: 'Café da Manhã', item: '2 ovos mexidos + 1 fatia de pão integral + 1 xícara de café sem açúcar', alt: 'Alternativa: Tapioca pequena (2 col. sopa) com queijo coalho magro e mamão (1 fatia).' },
+        { ref: 'Lanches (Manhã/Tarde)', item: '1 banana prata + 1 col. sopa de aveia | Tarde: 1 pote de iogurte natural', alt: 'Alternativa: 1 maçã + 4 castanhas-do-pará.' },
